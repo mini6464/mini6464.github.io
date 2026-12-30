@@ -34,7 +34,7 @@ p{margin:0 0 14px;max-width:62ch}
 img{display:block;width:100%;height:auto}
 .band{padding:clamp(56px,9vw,112px) max(5vw,20px)}
 .wrap{max-width:1040px;margin:0 auto}
-#deep{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+#deep{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;image-rendering:pixelated}
 :focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,20px)}
@@ -69,7 +69,7 @@ h1.px{color:transparent}
 
 /* scroll-driven flight */
 #launch{height:400vh;position:relative}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
 #sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .panel{background:var(--bg2);border:1px solid var(--line)}
 #hud{position:absolute;left:max(5vw,20px,calc(50vw - 520px));bottom:24px;display:flex;margin:0;font-variant-numeric:tabular-nums}
@@ -77,7 +77,7 @@ h1.px{color:transparent}
 #hud div+div{border-left:1px solid var(--line)}
 dt{font-size:13px;color:var(--dim)}
 dd{margin:0;font-weight:600;font-size:16px}
-.skip{position:absolute;right:max(5vw,20px);bottom:24px;font-size:15px}
+.skip{position:absolute;right:max(5vw,20px);bottom:24px;bottom:calc(24px + 100vh - 100dvh);font-size:15px}
 .calm #launch{height:auto}
 .calm .stage{position:relative;height:auto;padding:0 max(5vw,20px) 32px}
 .calm #sky{position:relative;height:440px}
@@ -449,7 +449,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
   const loop=(el,fn)=>{
     let on=false,id=0,last=0;
     const tick=t=>{if(!on)return;id=requestAnimationFrame(tick);if(t-last<12)return;const k=last?clamp(Math.round((t-last)/16.7),1,12):1;last=t;fn(t,k)};
-    new IntersectionObserver(([e])=>{if(e.isIntersecting===on)return;on=e.isIntersecting;last=0;cancelAnimationFrame(id);if(on)id=requestAnimationFrame(tick)}).observe(el);
+    new IntersectionObserver(es=>{const e=es[es.length-1];/* a fast flick can report several changes at once: only the newest counts */if(e.isIntersecting===on)return;on=e.isIntersecting;last=0;cancelAnimationFrame(id);if(on)id=requestAnimationFrame(tick)}).observe(el);
   };
 
   // ---------- small pixel-canvas helpers ----------
@@ -528,8 +528,8 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
     const layout=()=>{
       if(!box.offsetWidth)return; // hidden while a project report is open
       vw=root.clientWidth;vh=innerHeight;d=Math.min(devicePixelRatio||1,1.5);secTop=sec.offsetTop;
-      const w=Math.round(vw*d),h=Math.round((secTop+vh)*d);
-      if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h;fx.style.height=secTop+vh+'px'}
+      const w=Math.round(vw*d),H=secTop+(calm?vh:sec.firstElementChild.offsetHeight),h=Math.round(H*d); // not innerHeight: a phone address bar changes that mid-scroll
+      if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h;fx.style.height=H+'px'}
       const b=box.getBoundingClientRect();S=b.width/N;bx=b.left;by=b.top+scrollY;link.planet={x:bx+b.width/2,y:by+b.width/2};
       const r=document.createRange();r.selectNodeContents(h1);const t=r.getBoundingClientRect();nm={x:t.left,y:t.top+scrollY,c:parseFloat(getComputedStyle(h1).fontSize)/8};
     };
@@ -671,7 +671,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
     const clouds=Array.from({length:11},(_,i)=>({x:(i*.37+rnd()*.2)%1.1,y:110+i*52+rnd()*24,w:24+Math.floor(rnd()*26),k:.7+rnd()*.5}));
     let W=0,H=0,G=0,X=0,narrow=false,img,buf,sm=[],cur=0,sx=0;
     const size=()=>{
-      const w=cv.clientWidth,h=cv.clientHeight;narrow=innerWidth<=760;if(!w)return false;const P=3;
+      const w=cv.clientWidth,h=cv.clientHeight;narrow=innerWidth<=760;if(!w)return false;const P=3;if(img&&W===Math.ceil(w/P)&&H===Math.ceil(h/P))return false;
       W=cv.width=Math.ceil(w/P);H=cv.height=Math.ceil(h/P);G=calm?20:40;
       X=Math.round(W*.5);img=g.createImageData(W,H);buf=new Uint32Array(img.data.buffer);
       const c=w/W,r=h/H;link.pad={c,r,x:(X-12)*c,y:(H-G-2-BH-NH+1)*r};
@@ -977,8 +977,10 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
   const paintSky=()=>{drawStars();if(calm){drawDeep(0);drawNight(0)}};
   const drawStars=()=>{
     const P=3;
-    const c=night=document.createElement('canvas'),g=c.getContext('2d'),v=$('nightsky');v.width=c.width=Math.ceil(v.clientWidth/P);v.height=c.height=Math.ceil(v.clientHeight/P);
-    deep.width=Math.ceil(innerWidth/P);deep.height=Math.ceil(innerHeight/P);
+    const v=$('nightsky'),w=Math.ceil(v.clientWidth/P),h=Math.ceil(v.clientHeight/P),dw=Math.ceil(innerWidth/P),dh=Math.ceil(deep.clientHeight/P);
+    if(deep.width!==dw||deep.height!==dh){deep.width=dw;deep.height=dh}
+    if(night&&v.width===w&&v.height===h)return; // same size: keep the same stars
+    const c=night=document.createElement('canvas'),g=c.getContext('2d');v.width=c.width=w;v.height=c.height=h;
     const o=v.getBoundingClientRect(),q=document.querySelector("#contact p").getBoundingClientRect(),b=document.querySelector("#contact h2").getBoundingClientRect(),z=document.querySelector("#contact .btns").getBoundingClientRect();
     for(let i=0;i<c.width*c.height/420;i++){const x=Math.random()*c.width,y=Math.random()*c.height,px=o.left+x*P,py=o.top+y*P;if(px>q.left-12&&px<q.right+12&&py>b.top-12&&py<z.bottom+12)continue;rect(g,x,y,1,1,["#4b5687","#6f7bae","#e2b6c0","#fffaf0"][Math.floor(Math.pow(Math.random(),1.6)*4)])}
   };
