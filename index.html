@@ -79,8 +79,8 @@ dt{font-size:13px;color:var(--dim)}
 dd{margin:0;font-weight:600;font-size:16px}
 .skip{position:absolute;right:max(5vw,20px);bottom:24px;bottom:calc(24px + 100vh - 100dvh);font-size:15px}
 .calm #launch{height:auto}
-.calm .stage{position:relative;height:auto;padding:0 max(5vw,20px) 32px}
-.calm #sky{position:relative;height:440px}
+.calm .stage{position:relative;height:auto}
+.calm #sky{display:block;position:relative;height:clamp(460px,78vh,640px)}
 .calm .skip,.calm #hud{display:none}
 
 /* projects */
@@ -739,7 +739,9 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
     const say=(alt,tilt,s1)=>{put(hud[0],Math.round(alt*100)+"%");put(hud[1],(Math.abs(tilt)<.05?0:tilt).toFixed(1).replace("-","\u2212")+"\u00b0");put(hud[2],s1<=0?"closed":s1<1?"opening":"open")};
     const target=()=>{const r=sec.getBoundingClientRect();return clamp(-r.top/(r.height-stage.offsetHeight))};
     size();
-    if(calm){draw(.8,0);addEventListener('resize',()=>{if(size()!==false)draw(.8,0)})}
+    if(calm){ // one still moment of the flight, its edges dithered into the page
+      const still=()=>{draw(.8,0);for(let y=0;y<24;y++)for(let x=0;x<W;x++)if(bayer[(y&3)<<2|(x&3)]>y/24){g.clearRect(x,y,1,1);g.clearRect(x,H-1-y,1,1)}};
+      still();addEventListener('resize',()=>{if(size()!==false)still()})}
     else{
       cur=target();draw(cur,0);
       addEventListener('resize',()=>{if(size()!==false)draw(cur,0)});
@@ -1031,6 +1033,11 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
       cv.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){photo=mix<.5;T=Math.max(T,2)}}); // a mouse arriving swaps whichever one is showing
       cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')photo=true});
       loop(cv,paint);
+    }else{ // no dissolve: a tap or a mouse swaps the photo and the portrait at once
+      const swap=on=>{photo=!on;g.clearRect(0,0,W,H);if(on){const im=g.createImageData(W,H);new Uint32Array(im.data.buffer).set(awake);g.putImageData(im,0,0)}};
+      photo=true;cv.addEventListener('click',()=>{if(!matchMedia('(hover:hover)').matches)swap(photo)});
+      cv.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)swap(true)});cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)swap(false)});
+      cv.still=()=>swap(false);
     }
 
     // ---------- a small sprite beside each thing i do: sketchbook, guitar, handheld ----------
@@ -1091,7 +1098,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=(y+1)/h*steps.length+bay[(y&3)<<2|(x&3)]-1,i=Math.min(steps.length-1,Math.floor(v));if(i>=0){dk.fillStyle=steps[i];dk.fillRect(x,y,1,1)}}
     };
     addEventListener('resize',fade);
-    about.open=()=>{T=mix=0;last=-1;photo=false;for(const c of toy){c.t=-1;c.bits=[];draw(c,0)}fade();if(!calm)paint(0,0)};
+    about.open=()=>{T=mix=0;last=-1;photo=false;for(const c of toy){c.t=-1;c.bits=[];draw(c,0)}fade();if(calm)cv.still();else paint(0,0)};
   }
 
   // project reports: #recovery-system, #road-runner and #star-tracker open in place of the main page
