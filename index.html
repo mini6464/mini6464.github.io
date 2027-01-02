@@ -354,6 +354,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
   <p class="lead">a camera mount designed to follow the stars as earth rotates.</p>
   <p class="st"><i></i>in progress</p>
   <dl class="facts"><div><dt>type</dt><dd>solo personal project</dd></div><div><dt>also called</dt><dd>barn-door tracker</dd></div></dl>
+  <figure><img src="star-tracker-open.jpg" width="1550" height="599" alt="Side view of the star tracker on a table: two oak-type boards joined by a hinge on the left, held open by a threaded rod with a red dial under the bottom board"><figcaption>the build so far, with the boards open.</figcaption></figure>
   <section><h2>problem</h2><div>
     <p>faint stars require long exposures to capture. but the earth keeps rotating while the shutter is open, so stars blur into lines.</p>
     <figure><canvas class="demo" id="skySim" role="img" aria-label="Simulation of two long exposures of the same stars. On the left the stars stretch into curved lines around the North Star. On the right they stay as dots."></canvas><figcaption>left: the camera stays still. right: the camera turns with the sky.</figcaption></figure>
@@ -390,9 +391,15 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cons
     </figure>
   </div></section>
   <section><h2>the build</h2><div>
-    <figure style="margin-top:0"><img src="star-tracker-build.jpg" width="1550" height="510" loading="lazy" alt="Two oak-type boards laid flat and joined by a steel hinge, with a metal threaded insert in the left board and tools around them"><figcaption>the build so far, opened flat.</figcaption></figure>
+    <figure style="margin-top:0"><img src="star-tracker-build.jpg" width="1550" height="510" loading="lazy" alt="Two oak-type boards laid flat and joined by a steel hinge, with a metal threaded insert in the left board and tools around them"><figcaption>earlier in the build, opened flat.</figcaption></figure>
     <table><caption>parts</caption>
-      <tbody><tr><th scope="row">boards</th><td>oak-type hardwood, about 400 × 89 × 12 mm</td></tr><tr><th scope="row">hinge</th><td>3 in steel</td></tr><tr><th scope="row">rod</th><td>1/4"-20 threaded steel, about 150 mm long</td></tr></tbody></table>
+      <tbody><tr><th scope="row">boards</th><td>oak-type hardwood, about 400 × 89 × 12 mm</td></tr><tr><th scope="row">hinge</th><td>3 in steel</td></tr><tr><th scope="row">rod</th><td>1/4"-20 threaded steel, about 150 mm long</td></tr><tr><th scope="row">dial</th><td>plastic jar lid</td></tr></tbody></table>
+  </div></section>
+  <section><h2>testing the angle</h2><div>
+    <p>i turned the dial 20 times and measured how far the boards opened using my phone's tilt sensor.</p>
+    <table><caption>after 20 turns</caption>
+      <tbody><tr><th scope="row">predicted</th><td>5.0&deg;</td></tr><tr class="pick"><th scope="row">measured</th><td>about 4.8&deg; &plusmn; 0.2&deg;</td></tr></tbody></table>
+    <p>the prediction is within the measurement uncertainty.</p>
   </div></section>
   <section><h2>next steps</h2><div>
     <p>building a motorized version once this model is complete.</p>
